@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Yaren ∞</title>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&display=swap');
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: Inter, -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+body {
+  height: 100vh;
+  background:
+    linear-gradient(to top, #000000aa, #00000033),
+    linear-gradient(to top, #ff9a3c, #ff3c6e, #3c6cff);
+  background-size: cover;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  overflow: hidden;
+}
+
+/* SİLÜETLER */
+body::before,
+body::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  width: 220px;
+  height: 420px;
+  background: black;
+  opacity: 0.85;
+  filter: blur(2px);
+}
+
+body::before {
+  left: 35%;
+  border-radius: 50% 50% 40% 40%;
+  transform: rotate(-3deg);
+}
+
+body::after {
+  right: 35%;
+  border-radius: 50% 50% 40% 40%;
+  transform: rotate(3deg);
+}
+
+/* CAM EFEKT */
+.glass {
+  position: relative;
+  z-index: 2;
+  backdrop-filter: blur(35px) saturate(180%);
+  background: rgba(20,20,20,0.45);
+  border-radius: 30px;
+  padding: 50px;
+  width: 90%;
+  max-width: 900px;
+  text-align: center;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+  animation: fade 1.2s ease;
+}
+
+@keyframes fade {
+  from { opacity: 0; transform: scale(0.96); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+/* KİLİT EKRANI */
+.clock {
+  font-size: 48px;
+  font-weight: 300;
+}
+
+.date {
+  opacity: 0.8;
+  margin-bottom: 25px;
+}
+
+input {
+  width: 220px;
+  padding: 16px;
+  border-radius: 18px;
+  border: none;
+  text-align: center;
+  font-size: 18px;
+}
+
+/* SLIDE TO UNLOCK */
+.slide {
+  margin: 25px auto 0;
+  width: 280px;
+  height: 50px;
+  background: rgba(255,255,255,0.18);
+  border-radius: 30px;
+  position: relative;
+  overflow: hidden;
+}
+
+.slide span {
+  position: absolute;
+  width: 100%;
+  line-height: 50px;
+  opacity: 0.7;
+}
+
+.knob {
+  position: absolute;
+  top: 5px;
+  left: 5px;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: white;
+  cursor: pointer;
+}
+
+/* RAINBOW TEXT */
+.rainbow {
+  background: linear-gradient(270deg, red, orange, yellow, green, cyan, blue, violet);
+  background-size: 1400% 1400%;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: rainbow 8s ease infinite;
+}
+
+@keyframes rainbow {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+.hidden { display: none; }
+
+footer {
+  margin-top: 40px;
+  font-size: 14px;
+  opacity: 0.85;
+}
+</style>
+</head>
+
+<body>
+
+<!-- LOCK -->
+<div class="glass" id="lock">
+  <div class="clock" id="time"></div>
+  <div class="date" id="date"></div>
+
+  <h3>Şifre tanıştığımız gün bebeğim</h3><br>
+  <input type="password" id="pass" placeholder="••••••">
+
+  <div class="slide" id="slide">
+    <span>Açmak için kaydır</span>
+    <div class="knob" id="knob"></div>
+  </div>
+</div>
+
+<!-- CONTENT -->
+<div class="glass hidden" id="content">
+  <p id="text" class="rainbow" style="font-size:24px; line-height:1.7;"></p>
+
+  <footer class="rainbow">
+    🔒 Yaren seninle ben çok mutluyum. Bunu kimse bozamaz<br>
+    © C ∞ Y
+  </footer>
+</div>
+
+<script>
+/* CLOCK */
+function clock() {
+  const d = new Date();
+  time.innerHTML = d.toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'});
+  date.innerHTML = d.toLocaleDateString('tr-TR',{weekday:'long',day:'numeric',month:'long'});
+}
+setInterval(clock,1000); clock();
+
+/* SLIDE */
+let knob = document.getElementById("knob");
+let slide = document.getElementById("slide");
+let dragging = false;
+
+knob.onmousedown = () => dragging = true;
+document.onmouseup = () => dragging = false;
+
+document.onmousemove = e => {
+  if (!dragging) return;
+  let r = slide.getBoundingClientRect();
+  let x = e.clientX - r.left - 20;
+  if (x < 5) x = 5;
+  if (x > r.width - 45) {
+    if (pass.value === "19haziran") {
+      lock.classList.add("hidden");
+      content.classList.remove("hidden");
+      typeText();
+    } else {
+      alert("Yanlış şifre");
+    }
+    x = 5;
+  }
+  knob.style.left = x + "px";
+};
+
+/* TYPE WRITER */
+const message = `Tatlım… sen uyurken seni o kadar çok özledim ki…
+Hep düşüncelerimdesin, hayatımın her yerindesin.
+Seninle ilk tanıştığım gün sanki yıllar önceymiş gibi geliyor bebeğim.
+Sen kalbimde atan en güzel duygusun.
+Seni çok ama çok seviyorum 🤍`;
+
+let i = 0;
+function typeText() {
+  if (i < message.length) {
+    text.innerHTML += message.charAt(i);
+    i++;
+    setTimeout(typeText, 40);
+  }
+}
+</script>
+
+</body>
+</html>
